@@ -1,98 +1,38 @@
 package com.example.pomotimer.ui.timer
 
-import android.media.MediaPlayer
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.delay
 
 @Composable
-fun TimerScreen(
-    workMinutes: Int,
-    breakMinutes: Int,
-    cyclesTarget: Int
-) {
-    val context = LocalContext.current
-
-    // Состояние таймера
-    var timeLeftSeconds by remember { mutableStateOf(workMinutes * 60) }
-    var isRunning by remember { mutableStateOf(false) }
-    var isWorkPhase by remember { mutableStateOf(true) }  // true = работа, false = перерыв
-    var cyclesCompleted by remember { mutableStateOf(0) }
-
-    // Воспроизведение звука
-    fun playSound() {
-        try {
-            val mediaPlayer = MediaPlayer.create(context, android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
-            mediaPlayer.start()
-            mediaPlayer.setOnCompletionListener { mp -> mp.release() }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    // Логика таймера
-
-    LaunchedEffect(isRunning, timeLeftSeconds) {
-        if (isRunning && timeLeftSeconds > 0) {
-            delay(1000)
-            timeLeftSeconds--
-        } else if (isRunning && timeLeftSeconds == 0) {
-            playSound()  // звук при завершении фазы
-
-            if (isWorkPhase) {
-                // Работа закончилась -> идём на перерыв (цикл не увеличиваем)
-                timeLeftSeconds = breakMinutes * 60
-                isWorkPhase = false
-                isRunning = true
-            } else {
-                // Перерыв закончился -> завершён полный цикл
-                val newCycles = cyclesCompleted + 1
-
-                if (newCycles >= cyclesTarget) {
-                    // Все циклы выполнены -> сброс
-                    timeLeftSeconds = workMinutes * 60
-                    isWorkPhase = true
-                    cyclesCompleted = 0
-                    isRunning = false
-                } else {
-                    // Начинаем новый рабочий цикл
-                    timeLeftSeconds = workMinutes * 60
-                    isWorkPhase = true
-                    cyclesCompleted = newCycles
-                    isRunning = true
-                }
-            }
-        }
-    }
-
-    // Сброс таймера при изменении настроек
-    LaunchedEffect(workMinutes, breakMinutes, cyclesTarget) {
-        if (!isRunning) {
-            timeLeftSeconds = workMinutes * 60
-            isWorkPhase = true
-            cyclesCompleted = 0
-        }
-    }
+fun TimerScreen(viewModel: TimerViewModel) {
+    val timeLeftSeconds = viewModel.timeLeftSeconds
+    val isRunning = viewModel.isRunning
+    val isWorkPhase = viewModel.isWorkPhase
+    val cyclesCompleted = viewModel.cyclesCompleted
+    val cyclesTarget = viewModel.cyclesTarget
 
     // Форматирование времени (секунды -> MM:SS)
-    fun formatTime(seconds: Int): String {
-        val minutes = TimeUnit.SECONDS.toMinutes(seconds.toLong())
-        val secs = seconds - TimeUnit.MINUTES.toSeconds(minutes)
-        return String.format("%02d:%02d", minutes, secs)
-    }
+
+fun formatTime(seconds: Int): String {
+    val minutes = TimeUnit.SECONDS.toMinutes(seconds.toLong())
+    val secs = seconds - TimeUnit.MINUTES.toSeconds(minutes)
+    return String.format("%02d:%02d", minutes, secs)
+}
 
     // UI
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -121,7 +61,7 @@ fun TimerScreen(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Button(
-                onClick = { isRunning = !isRunning },
+                onClick = { viewModel.toggle() },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isRunning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                 )
@@ -132,11 +72,7 @@ fun TimerScreen(
             // Кнопка сброса (показывается только когда таймер не запущен)
             if (!isRunning) {
                 OutlinedButton(
-                    onClick = {
-                        timeLeftSeconds = workMinutes * 60
-                        isWorkPhase = true
-                        cyclesCompleted = 0
-                    }
+                    onClick = { viewModel.reset() }
                 ) {
                     Text("Сброс")
                 }

@@ -1,6 +1,9 @@
 package com.example.pomotimer.ui.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,22 +16,16 @@ fun SettingsScreen(
     workMinutes: Int,
     breakMinutes: Int,
     cyclesTarget: Int,
-    onWorkMinutesChange: (Int) -> Unit,
-    onBreakMinutesChange: (Int) -> Unit,
-    onCyclesTargetChange: (Int) -> Unit
+    onSave: (Int, Int, Int) -> Unit
 ) {
-    var workTimeStr by remember { mutableStateOf(workMinutes.toString()) }
-    var breakTimeStr by remember { mutableStateOf(breakMinutes.toString()) }
-    var cyclesStr by remember { mutableStateOf(cyclesTarget.toString()) }
-
-    // Синхронизация полей с внешними настройками
-    LaunchedEffect(workMinutes) { workTimeStr = workMinutes.toString() }
-    LaunchedEffect(breakMinutes) { breakTimeStr = breakMinutes.toString() }
-    LaunchedEffect(cyclesTarget) { cyclesStr = cyclesTarget.toString() }
+    var workTimeStr by rememberSaveable(workMinutes) { mutableStateOf(workMinutes.toString()) }
+    var breakTimeStr by rememberSaveable(breakMinutes) { mutableStateOf(breakMinutes.toString()) }
+    var cyclesStr by rememberSaveable(cyclesTarget) { mutableStateOf(cyclesTarget.toString()) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -66,9 +63,11 @@ fun SettingsScreen(
 
         Button(
             onClick = {
-                onWorkMinutesChange(workTimeStr.toIntOrNull() ?: 25)
-                onBreakMinutesChange(breakTimeStr.toIntOrNull() ?: 5)
-                onCyclesTargetChange(cyclesStr.toIntOrNull() ?: 4)
+                onSave(
+                    workTimeStr.toIntOrNull() ?: 25,
+                    breakTimeStr.toIntOrNull() ?: 5,
+                    cyclesStr.toIntOrNull() ?: 4
+                )
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -80,9 +79,7 @@ fun SettingsScreen(
                 workTimeStr = "25"
                 breakTimeStr = "5"
                 cyclesStr = "4"
-                onWorkMinutesChange(25)
-                onBreakMinutesChange(5)
-                onCyclesTargetChange(4)
+                onSave(25, 5, 4)
             },
             modifier = Modifier.fillMaxWidth()
         ) {

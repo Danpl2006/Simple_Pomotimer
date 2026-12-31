@@ -6,6 +6,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pomotimer.ui.timer.TimerViewModel
 import com.example.pomotimer.ui.settings.SettingsScreen
 import com.example.pomotimer.ui.timer.TimerScreen
 
@@ -15,11 +18,8 @@ import com.example.pomotimer.ui.timer.TimerScreen
 fun PomodoroApp() {
 
     // Переменная хранит номер текущей вкладки
-    var selectedTab by remember { mutableStateOf(0) }
-    // Настройки здесь, чтобы делиться между экранами
-    var workMinutes by remember { mutableStateOf(25) }
-    var breakMinutes by remember { mutableStateOf(5) }
-    var cyclesTarget by remember { mutableStateOf(4) }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
+    val viewModel: TimerViewModel = viewModel()
 
     //  Готовая структура экрана
     Scaffold(
@@ -52,19 +52,14 @@ fun PomodoroApp() {
         Box(modifier = Modifier.padding(paddingValues)) {
             // Выбор экрана по номеру вкладки
             when (selectedTab) {
-                0 -> TimerScreen(
-                    workMinutes = workMinutes,
-                    breakMinutes = breakMinutes,
-                    cyclesTarget = cyclesTarget
-                )
+                0 -> TimerScreen(viewModel)
                 1 -> SettingsScreen(
-                    workMinutes = workMinutes,
-                    breakMinutes = breakMinutes,
-                    cyclesTarget = cyclesTarget,
-                    onWorkMinutesChange = { workMinutes = it },
-                    onBreakMinutesChange = { breakMinutes = it },
-                    onCyclesTargetChange = { cyclesTarget = it } )
-            }
+                    workMinutes = viewModel.workMinutes,
+                    breakMinutes = viewModel.breakMinutes,
+                    cyclesTarget = viewModel.cyclesTarget,
+                    onSave = viewModel::saveSettings
+                )
             }
         }
     }
+}
