@@ -1,16 +1,10 @@
 package com.example.pomotimer
 
-import android.content.Context
 import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -22,8 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.io.*
 import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
@@ -80,14 +72,6 @@ fun PomodoroApp() {
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 }
                 )
-                // Кнопка задач
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.List, contentDescription = null) },
-                    label = { Text("Задачи") },
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 }
-                )
-
             }
         }
         // paddingValues - отступы, которые Scaffold передаёт, чтобы контент не залезал под bottomBar
@@ -108,8 +92,6 @@ fun PomodoroApp() {
                     onWorkMinutesChange = { workMinutes = it },
                     onBreakMinutesChange = { breakMinutes = it },
                     onCyclesTargetChange = { cyclesTarget = it } )
-                2 -> TasksScreen()
-
             }
             }
         }
@@ -355,178 +337,4 @@ fun SettingsScreen(
             }
         }
     }
-}
-
-@Composable
-fun TasksScreen() {
-    val context = LocalContext.current
-    var tasks by remember { mutableStateOf(loadTasks(context)) }
-    var newTaskText by remember { mutableStateOf("") }
-
-    LaunchedEffect(tasks) {
-        saveTasks(context, tasks)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text(
-            text = "Мои задачи:",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedTextField(
-                value = newTaskText,
-                onValueChange = { newTaskText = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("Новая задача...") },
-                singleLine = true
-            )
-            Button(
-                onClick = {
-                    if (newTaskText.isNotBlank()) {
-                        tasks = tasks + Task(text = newTaskText, isDone = false)
-                        newTaskText = ""
-                    }
-                }
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Добавить")
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(tasks) { task ->
-                TaskItem(
-                    task = task,
-                    onToggleDone = {
-                        tasks = tasks.map {
-                            if (it.id == task.id) it.copy(isDone = !it.isDone)
-                            else it
-                        }
-                    },
-                    onDelete = {
-                        tasks = tasks.filter { it.id != task.id }
-                    }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = { saveTasks(context, tasks) },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Сохранить задачи")
-            }
-            OutlinedButton(
-                onClick = { tasks = emptyList() },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Text("Удалить задачи")
-            }
-        }
-    }
-}
-
-@Composable
-fun TaskItem(
-    task: Task,
-    onToggleDone: () -> Unit,
-    onDelete: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (task.isDone)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onToggleDone() }
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = task.text,
-                fontSize = 16.sp,
-                style = if (task.isDone)
-                    MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                else
-                    MaterialTheme.typography.bodyMedium
-            )
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Удалить")
-            }
-        }
-    }
-}
-
-
-data class Task(
-    val id: Int = (System.currentTimeMillis() % 100000).toInt(),
-    val text: String,
-    val isDone: Boolean = false
-)
-
-
-fun saveTasks(context: Context, tasks: List<Task>) {
-    try {
-        val file = File(context.filesDir, "tasks.txt")
-        BufferedWriter(FileWriter(file)).use { writer ->
-            tasks.forEach { task ->
-                writer.write("${task.id}|${task.text}|${task.isDone}\n")
-            }
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-}
-
-fun loadTasks(context: Context): List<Task> {
-    val tasks = mutableListOf<Task>()
-    try {
-        val file = File(context.filesDir, "tasks.txt")
-        if (!file.exists()) return emptyList()
-
-        BufferedReader(FileReader(file)).use { reader ->
-            reader.forEachLine { line ->
-                val parts = line.split("|")
-                if (parts.size == 3) {
-                    tasks.add(Task(
-                        id = parts[0].toInt(),
-                        text = parts[1],
-                        isDone = parts[2].toBoolean()
-                    ))
-                }
-            }
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-    return tasks
 }
