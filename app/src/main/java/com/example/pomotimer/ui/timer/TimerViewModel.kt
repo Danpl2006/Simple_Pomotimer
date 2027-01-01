@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.pomotimer.data.SettingsRepository
+import com.example.pomotimer.data.TimerSettings
 
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -31,6 +33,19 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     private var timerJob: Job? = null
+
+    private val repository = SettingsRepository(application)
+
+    // Загружаем сохранённые настройки при запуске
+    init {
+        viewModelScope.launch {
+            val saved = repository.load()
+            workMinutes = saved.work
+            breakMinutes = saved.rest
+            cyclesTarget = saved.cycles
+            if (!isRunning) reset()
+        }
+    }
 
     fun toggle() {
         isRunning = !isRunning
@@ -61,6 +76,9 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         breakMinutes = rest
         cyclesTarget = cycles
         if (changed && !isRunning) reset()
+        viewModelScope.launch {
+            repository.save(TimerSettings(work, rest, cycles))
+        }
     }
 
     private fun nextPhase() {
