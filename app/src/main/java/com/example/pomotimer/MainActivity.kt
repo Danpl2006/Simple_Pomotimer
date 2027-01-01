@@ -8,8 +8,13 @@ import androidx.compose.material3.*
 import com.example.pomotimer.ui.PomodoroApp
 import androidx.compose.ui.graphics.Color
 import com.example.pomotimer.ui.theme.*
+import android.content.Context
+import com.example.pomotimer.data.LocaleHelper
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
     // Переопрделение метода род. класса на то что данные входящие могут быть пустыми
     override fun onCreate(savedInstanceState: Bundle?) {
 

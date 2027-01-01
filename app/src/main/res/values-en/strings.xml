@@ -1,0 +1,33 @@
+<resources>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_settings">Settings</string>
+    <string name="phase_work">🍅 WORK</string>
+    <string name="phase_break">☕ BREAK</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="reset">Reset</string>
+    <string name="resume">Resume</string>
+    <string name="cycles_done">Cycles completed: %1$d of %2$d</string>
+    <string name="modes">Modes</string>
+    <string name="preset_short">Short</string>
+    <string name="preset_standard">Standard</string>
+    <string name="preset_long">Long</string>
+    <string name="preset_focus">Deep focus</string>
+    <string name="tile_work">%1$d min work</string>
+    <string name="tile_break">%1$d min break</string>
+    <string name="tile_cycles">Cycles: %1$d</string>
+    <string name="settings_title">Timer settings</string>
+    <string name="field_work">Work time (min)</string>
+    <string name="field_break">Break time (min)</string>
+    <string name="field_cycles">Number of cycles</string>
+    <string name="range">From %1$d to %2$d</string>
+    <string name="save">Save settings</string>
+    <string name="defaults">Defaults</string>
+    <string name="authors">Authors</string>
+    <string name="author1">Daniil Raspopov</string>
+    <string name="author2">Artemy Anufriev</string>
+    <string name="notif_channel">Timer</string>
+    <string name="notif_work">Work</string>
+    <string name="notif_break">Break</string>
+    <string name="notif_paused">Paused: %1$s</string>
+</resources>

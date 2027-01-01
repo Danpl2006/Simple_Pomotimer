@@ -1,5 +1,7 @@
 package com.example.pomotimer.ui
 
+import androidx.compose.ui.res.stringResource
+import com.example.pomotimer.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -31,7 +33,7 @@ fun PomodoroApp() {
                     // Иконка пункта
                     icon = { Icon(Icons.Default.Timer, contentDescription = null) },
                     // Текст под иконкой
-                    label = { Text("Таймер") },
+                    label = { Text(stringResource(R.string.tab_timer)) },
                     // Подсвечивать ли пункт как активный
                     selected = selectedTab == 0,
                     // Что делать при нажатии
@@ -40,7 +42,7 @@ fun PomodoroApp() {
                 // Кнопка настроек
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                    label = { Text("Настройки") },
+                    label = { Text(stringResource(R.string.tab_settings)) },
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 }
                 )

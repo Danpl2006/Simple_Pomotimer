@@ -1,5 +1,12 @@
 package com.example.pomotimer.ui.settings
 
+import com.example.pomotimer.timer.TimerEngine
+import com.example.pomotimer.data.LocaleHelper
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.RoundedCornerShape
+import android.app.Activity
+import androidx.compose.ui.res.stringResource
+import com.example.pomotimer.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,14 +42,16 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Настройки таймера",
+            text = stringResource(R.string.settings_title),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
         )
 
-        NumberField(workTimeStr, { workTimeStr = it }, "Время таймера (мин)", 1..180)
-        NumberField(breakTimeStr, { breakTimeStr = it }, "Время перерыва (мин)", 1..60)
-        NumberField(cyclesStr, { cyclesStr = it }, "Количество циклов", 1..20)
+        NumberField(workTimeStr, { workTimeStr = it }, stringResource(R.string.field_work), 1..180)
+        NumberField(breakTimeStr, { breakTimeStr = it }, stringResource(R.string.field_break), 1..60)
+        NumberField(cyclesStr, { cyclesStr = it }, stringResource(R.string.field_cycles), 1..20)
+
+        LanguageSwitch()
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -64,7 +73,7 @@ fun SettingsScreen(
             colors = ButtonDefaults.buttonColors(containerColor = AppGreen, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
-            Text("Сохранить настройки")
+            Text(stringResource(R.string.save))
         }
 
         Button(
@@ -77,7 +86,7 @@ fun SettingsScreen(
             colors = ButtonDefaults.buttonColors(containerColor = AppGray, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
-            Text("Стандартные")
+            Text(stringResource(R.string.defaults))
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -87,9 +96,9 @@ fun SettingsScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Авторы", fontWeight = FontWeight.Bold)
-                Text("Распопов Даниил", modifier = Modifier.padding(top = 8.dp))
-                Text("Ануфриев Артемий")
+                Text(stringResource(R.string.authors), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.author1), modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(R.string.author2))
             }
         }
     }
@@ -110,9 +119,37 @@ private fun NumberField(
         onValueChange = { text -> onValueChange(text.filter { it in '0'..'9' }.take(3)) },
         label = { Text(label) },
         isError = !isValid(value, range),
-        supportingText = { Text("От ${range.first} до ${range.last}") },
+        supportingText = { Text(stringResource(R.string.range, range.first, range.last)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.fillMaxWidth()
     )
+}
+
+@Composable
+private fun LanguageSwitch() {
+    val context = LocalContext.current
+    val current = LocaleHelper.language(context)
+
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf("ru" to "Русский", "en" to "English").forEach { (code, name) ->
+            Button(
+                onClick = {
+                    if (code != current) {
+                        LocaleHelper.setLanguage(context, code)
+                        TimerEngine.onChange?.invoke() // обновить уведомление
+                        (context as? Activity)?.recreate()
+                    }
+                },
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (code == current) Color(0xFF734E4E) else Color(0xFF2E2A2A),
+                    contentColor = Color.White
+                ),
+                modifier = Modifier.weight(1f).height(56.dp)
+            ) {
+                Text(name, fontSize = 18.sp)
+            }
+        }
+    }
 }

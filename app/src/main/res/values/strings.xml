@@ -1,3 +1,34 @@
 <resources>
     <string name="app_name">Pomotimer</string>
+    <string name="tab_timer">Таймер</string>
+    <string name="tab_settings">Настройки</string>
+    <string name="phase_work">🍅 РАБОТА</string>
+    <string name="phase_break">☕ ПЕРЕРЫВ</string>
+    <string name="start">Начать</string>
+    <string name="pause">Пауза</string>
+    <string name="reset">Сброс</string>
+    <string name="resume">Продолжить</string>
+    <string name="cycles_done">Циклов пройдено: %1$d из %2$d</string>
+    <string name="modes">Режимы</string>
+    <string name="preset_short">Короткий</string>
+    <string name="preset_standard">Стандарт</string>
+    <string name="preset_long">Длинный</string>
+    <string name="preset_focus">Глубокий фокус</string>
+    <string name="tile_work">%1$d мин работы</string>
+    <string name="tile_break">%1$d мин перерыв</string>
+    <string name="tile_cycles">Циклов: %1$d</string>
+    <string name="settings_title">Настройки таймера</string>
+    <string name="field_work">Время таймера (мин)</string>
+    <string name="field_break">Время перерыва (мин)</string>
+    <string name="field_cycles">Количество циклов</string>
+    <string name="range">От %1$d до %2$d</string>
+    <string name="save">Сохранить настройки</string>
+    <string name="defaults">Стандартные</string>
+    <string name="authors">Авторы</string>
+    <string name="author1">Распопов Даниил</string>
+    <string name="author2">Ануфриев Артемий</string>
+    <string name="notif_channel">Таймер</string>
+    <string name="notif_work">Работа</string>
+    <string name="notif_break">Перерыв</string>
+    <string name="notif_paused">Пауза: %1$s</string>
 </resources>

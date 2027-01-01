@@ -1,5 +1,7 @@
 package com.example.pomotimer.ui.timer
 
+import androidx.compose.ui.res.stringResource
+import com.example.pomotimer.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -19,13 +21,13 @@ import com.example.pomotimer.ui.theme.AppGreen
 import com.example.pomotimer.ui.theme.AppGreenLight
 import com.example.pomotimer.ui.theme.AppRed
 
-private data class Preset(val name: String, val work: Int, val rest: Int, val cycles: Int)
+private data class Preset(val name: Int, val work: Int, val rest: Int, val cycles: Int)
 
 private val presets = listOf(
-    Preset("Короткий", 15, 3, 2),
-    Preset("Стандарт", 25, 5, 4),
-    Preset("Длинный", 45, 15, 3),
-    Preset("Глубокий фокус", 50, 10, 2)
+    Preset(R.string.preset_short, 15, 3, 2),
+    Preset(R.string.preset_standard, 25, 5, 4),
+    Preset(R.string.preset_long, 45, 15, 3),
+    Preset(R.string.preset_focus, 50, 10, 2)
 )
 
 @Composable
@@ -42,7 +44,7 @@ fun TimerScreen(viewModel: TimerViewModel) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = if (viewModel.isWorkPhase) "🍅 РАБОТА" else "☕ ПЕРЕРЫВ",
+            text = stringResource(if (viewModel.isWorkPhase) R.string.phase_work else R.string.phase_break),
             fontSize = 20.sp,
             color = MaterialTheme.colorScheme.primary
         )
@@ -62,14 +64,14 @@ fun TimerScreen(viewModel: TimerViewModel) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             BigButton(
-                text = if (isRunning) "Пауза" else "Начать",
+                text = stringResource(if (isRunning) R.string.pause else R.string.start),
                 color = if (isRunning) AppRed else AppGreen,
                 onClick = { viewModel.toggle() },
                 modifier = Modifier.weight(1f)
             )
             if (!isRunning) {
                 BigButton(
-                    text = "Сброс",
+                    text = stringResource(R.string.reset),
                     color = AppRed,
                     onClick = { viewModel.reset() },
                     modifier = Modifier.weight(1f)
@@ -80,7 +82,7 @@ fun TimerScreen(viewModel: TimerViewModel) {
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "Циклов пройдено: ${viewModel.cyclesCompleted} из ${viewModel.cyclesTarget}",
+            text = stringResource(R.string.cycles_done, viewModel.cyclesCompleted, viewModel.cyclesTarget),
             fontSize = 18.sp
         )
 
@@ -89,7 +91,7 @@ fun TimerScreen(viewModel: TimerViewModel) {
 
             TextButton(onClick = { presetsOpen = !presetsOpen }) {
                 Text(
-                    text = if (presetsOpen) "▲  Режимы" else "▼  Режимы",
+                    text = (if (presetsOpen) "▲  " else "▼  ") + stringResource(R.string.modes),
                     fontSize = 18.sp,
                     color = Color.White
                 )
@@ -149,10 +151,10 @@ private fun PresetTile(preset: Preset, selected: Boolean, onClick: () -> Unit, m
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(preset.name, fontWeight = FontWeight.Bold)
-            Text("${preset.work} мин работы", fontSize = 14.sp)
-            Text("${preset.rest} мин перерыв", fontSize = 14.sp)
-            Text("${preset.cycles} цикла", fontSize = 12.sp, color = Color.Gray)
+            Text(stringResource(preset.name), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.tile_work, preset.work), fontSize = 14.sp)
+            Text(stringResource(R.string.tile_break, preset.rest), fontSize = 14.sp)
+            Text(stringResource(R.string.tile_cycles, preset.cycles), fontSize = 12.sp, color = Color.Gray)
         }
     }
 }
