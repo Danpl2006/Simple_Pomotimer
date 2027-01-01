@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.pomotimer.data.SettingsRepository
 import com.example.pomotimer.data.TimerSettings
+import com.example.pomotimer.R
 
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -98,7 +99,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun playSound() {
         try {
-            val player = MediaPlayer.create(getApplication<Application>(), Settings.System.DEFAULT_NOTIFICATION_URI)
+            val player = MediaPlayer.create(getApplication<Application>(), R.raw.ding)
             player.setOnCompletionListener { it.release() }
             player.start()
         } catch (e: Exception) {

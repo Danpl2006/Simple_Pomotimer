@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.*
 import com.example.pomotimer.ui.PomodoroApp
+import androidx.compose.ui.graphics.Color
+import com.example.pomotimer.ui.theme.*
 
 class MainActivity : ComponentActivity() {
     // Переопрделение метода род. класса на то что данные входящие могут быть пустыми
@@ -17,7 +19,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Установка цветовой темной темы
             MaterialTheme(
-                colorScheme = darkColorScheme()
+                colorScheme = darkColorScheme(
+                    primary = AppGreenLight,
+                    secondary = Color.LightGray,
+                    secondaryContainer = AppGreen,
+                    onSecondaryContainer = Color.White,
+                    error = AppRed
+                )
             ) {
                 PomodoroApp()
             }

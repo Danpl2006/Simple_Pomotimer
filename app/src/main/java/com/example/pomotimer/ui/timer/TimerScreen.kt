@@ -1,96 +1,158 @@
 package com.example.pomotimer.ui.timer
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.concurrent.TimeUnit
+import com.example.pomotimer.ui.theme.AppGreen
+import com.example.pomotimer.ui.theme.AppGreenLight
+import com.example.pomotimer.ui.theme.AppRed
+
+private data class Preset(val name: String, val work: Int, val rest: Int, val cycles: Int)
+
+private val presets = listOf(
+    Preset("Короткий", 15, 3, 2),
+    Preset("Стандарт", 25, 5, 4),
+    Preset("Длинный", 45, 15, 3),
+    Preset("Глубокий фокус", 50, 10, 2)
+)
 
 @Composable
 fun TimerScreen(viewModel: TimerViewModel) {
-    val timeLeftSeconds = viewModel.timeLeftSeconds
     val isRunning = viewModel.isRunning
-    val isWorkPhase = viewModel.isWorkPhase
-    val cyclesCompleted = viewModel.cyclesCompleted
-    val cyclesTarget = viewModel.cyclesTarget
+    var presetsOpen by rememberSaveable { mutableStateOf(false) }
 
-    // Форматирование времени (секунды -> MM:SS)
-
-fun formatTime(seconds: Int): String {
-    val minutes = TimeUnit.SECONDS.toMinutes(seconds.toLong())
-    val secs = seconds - TimeUnit.MINUTES.toSeconds(minutes)
-    return String.format("%02d:%02d", minutes, secs)
-}
-
-    // UI
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Фаза работа/перерыв
         Text(
-            text = if (isWorkPhase) "🍅 РАБОТА" else "☕ ПЕРЕРЫВ",
+            text = if (viewModel.isWorkPhase) "🍅 РАБОТА" else "☕ ПЕРЕРЫВ",
             fontSize = 20.sp,
-            color = if (isWorkPhase) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+            color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Таймер (крупный текст)
         Text(
-            text = formatTime(timeLeftSeconds),
-            fontSize = 68.sp,
+            text = String.format(
+                "%02d:%02d",
+                viewModel.timeLeftSeconds / 60,
+                viewModel.timeLeftSeconds % 60
+            ),
+            fontSize = 88.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+            fontFamily = FontFamily.Monospace
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Кнопки управления
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Button(
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            BigButton(
+                text = if (isRunning) "Пауза" else "Начать",
+                color = if (isRunning) AppRed else AppGreen,
                 onClick = { viewModel.toggle() },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Text(if (isRunning) "Пауза" else "Начать")
-            }
-
-            // Кнопка сброса (показывается только когда таймер не запущен)
+                modifier = Modifier.weight(1f)
+            )
             if (!isRunning) {
-                OutlinedButton(
-                    onClick = { viewModel.reset() }
-                ) {
-                    Text("Сброс")
-                }
+                BigButton(
+                    text = "Сброс",
+                    color = AppRed,
+                    onClick = { viewModel.reset() },
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Циклы
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        Text(
+            text = "Циклов пройдено: ${viewModel.cyclesCompleted} из ${viewModel.cyclesTarget}",
+            fontSize = 18.sp
+        )
+
+        if (!isRunning) {
+            Spacer(Modifier.height(16.dp))
+
+            TextButton(onClick = { presetsOpen = !presetsOpen }) {
+                Text(
+                    text = if (presetsOpen) "▲  Режимы" else "▼  Режимы",
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+            }
+
+            if (presetsOpen) {
+                presets.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        pair.forEach { preset ->
+                            PresetTile(
+                                preset = preset,
+                                selected = preset.work == viewModel.workMinutes &&
+                                        preset.rest == viewModel.breakMinutes &&
+                                        preset.cycles == viewModel.cyclesTarget,
+                                onClick = {
+                                    viewModel.saveSettings(preset.work, preset.rest, preset.cycles)
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BigButton(text: String, color: Color, onClick: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(80.dp),
+        shape = RoundedCornerShape(32.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White)
+    ) {
+        Text(text, fontSize = 26.sp)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PresetTile(preset: Preset, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    OutlinedCard(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 110.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(
+            if (selected) 2.dp else 1.dp,
+            if (selected) AppGreenLight else Color.Gray
+        ),
+        colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Циклов пройдено: $cyclesCompleted из $cyclesTarget",
-                modifier = Modifier.padding(16.dp),
-                fontSize = 16.sp
-            )
+            Text(preset.name, fontWeight = FontWeight.Bold)
+            Text("${preset.work} мин работы", fontSize = 14.sp)
+            Text("${preset.rest} мин перерыв", fontSize = 14.sp)
+            Text("${preset.cycles} цикла", fontSize = 12.sp, color = Color.Gray)
         }
     }
 }

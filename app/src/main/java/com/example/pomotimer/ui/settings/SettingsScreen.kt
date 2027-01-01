@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.Color
+import com.example.pomotimer.ui.theme.AppGreen
+import com.example.pomotimer.ui.theme.AppGray
 
 @Composable
 fun SettingsScreen(
@@ -58,19 +61,21 @@ fun SettingsScreen(
             enabled = isValid(workTimeStr, 1..180) &&
                     isValid(breakTimeStr, 1..60) &&
                     isValid(cyclesStr, 1..20),
-            modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(containerColor = AppGreen, contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
             Text("Сохранить настройки")
         }
 
-        OutlinedButton(
+        Button(
             onClick = {
                 workTimeStr = ""
                 breakTimeStr = ""
                 cyclesStr = ""
                 onSave(25, 5, 4)
             },
-            modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(containerColor = AppGray, contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
             Text("Стандартные")
         }
@@ -82,9 +87,9 @@ fun SettingsScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("О программе:", fontWeight = FontWeight.Bold)
-                Text("Приложение Pomodoro Timer реализует метод тайм-менеджмента, основанный на чередовании интервалов работы и отдыха.")
-                Text("Выполнили: Распопов Д. Ануфриев А.", modifier = Modifier.padding(top = 8.dp))
+                Text("Авторы", fontWeight = FontWeight.Bold)
+                Text("Распопов Даниил", modifier = Modifier.padding(top = 8.dp))
+                Text("Ануфриев Артемий")
             }
         }
     }
